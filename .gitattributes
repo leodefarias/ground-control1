@@ -1,0 +1,14 @@
+# Keep shell scripts LF even when checked out on Windows (core.autocrlf=true).
+# These are COPYed into the linux/amd64 images; CRLF would break the shebang
+# (`#!/usr/bin/env bash\r` -> "no such file" / "bad interpreter").
+*.sh text eol=lf
+docker/frontend-entrypoint.sh text eol=lf
+
+# Windows batch launcher stays CRLF.
+*.bat text eol=crlf
+
+# .env files are read by docker compose `env_file` and COPYed into the linux image.
+# On a Windows checkout, CRLF would taint values (e.g. the base64 DATA_ENCRYPTION_KEY
+# would carry a trailing \r and fail to decode). Force LF so start.bat == start.sh.
+.env.example text eol=lf
+.env text eol=lf

@@ -1,0 +1,10 @@
+package com.groundcontrol.web.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+/** Credenciais de operação (Admin/Analista). Validação de presença e tamanho (slide 6). */
+public record LoginRequest(
+        @NotBlank @Size(max = 100) String username,
+        @NotBlank @Size(max = 200) String password
+) {}

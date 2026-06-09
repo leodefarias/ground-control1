@@ -1,0 +1,199 @@
+## Slide 2 — Challenge any%
+- **Missão:** Blindar o Challenge da Ford
+- **Dificuldade:** sim
+- **Objetivo:** 100 pontos de security
+- **Impedimento:** Blue Team
+
+---
+
+## Slide 3 — Conteúdo
+- As primeiras splits
+- O Crachá de Acesso
+- A Blindagem
+- O Cofre
+- A Caixa Preta
+
+---
+
+## Slide 4 — Seção: As Primeiras Splits
+
+---
+
+## Slide 5 — Validação vs Sanitização
+Exemplo de input malicioso: `<script>alert('xss')</script>@hackerdasilva.com`
+
+- **Validação** ✅
+- **Sanitização** ❌
+
+---
+
+## Slide 6 — Validação 101
+**O que validar?**
+- **Tipagem** — Está escrito de forma correta?
+- **Presença** — Existe o caractere obrigatório "x"?
+- **Tamanho** — O tamanho é real?
+
+**Campos:** E-mail, Marca, Modelo, Versão...
+
+---
+
+## Slide 7 — Sanitização 101
+**O que sanitizar?**
+- Caracteres especiais (escapar caracteres)
+- `'` → SQLi
+- `<script>` → XSS
+
+> **A regra do jogo:** "nunca confie no que vem do teclado do usuário!"
+
+---
+
+## Slide 8 — Normalização de API
+- `fOrD == FORD == ford == forD == Ford == f0rd (...)`
+- Utilizem **enums** para marca e modelo!
+  - Classes modelo com respostas fixas!
+- Normalização é chave para o **Desafio 1**
+
+---
+
+## Slide 9 — Buffer Overflow & Flooding
+
+**Buffer Overflow:**
+`AAAAAAAAAAAAAAAComando_pica`
+↑ buffer &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ↑ código
+
+**Flooding:**
+Inundação massiva do buffer com dados (`AAAA...`) até o código ser sobrescrito.
+
+---
+
+## Slide 10 — Tratamento Seguro de Erros
+- Erro 500 → `Internal Server Error` ✅ (tranquilidade)
+- Erro 500 → `SQL query failed` ❌ (expõe tecnologia)
+- **Esconda stack traces e tecnologias**
+
+---
+
+## Slide 11 — Seção: O Crachá de Acesso
+
+---
+
+## Slide 12 — JWT
+- **JSON Web Token**
+- **Header:** algoritmo
+- **Payload:** dados (**sem secret!!!!!**)
+- **Signature:** selo de autenticidade
+
+---
+
+## Slide 13 — OAuth2 & Bearer Tokens
+- **Bearer:** o "dono" do "poder"
+  - `Authorization header: Bearer <token>`
+- Expiração do token é **obrigatória**
+- Impede alteração sem autenticação
+- Facilita o controle de acesso
+
+---
+
+## Slide 14 — RBAC
+**Role Based Access Control**
+- **Admin:** configurações globais
+- **Analista (Ford):** leads e dashboard
+- **User:** dados pessoais (unitário)
+
+---
+
+## Slide 15 — Seção: A Blindagem (da Ranger?)
+
+---
+
+## Slide 16 — HTTP vs HTTPS
+- **TLS 1.2** → túnel criptografado
+- Criptografia assimétrica:
+  - Chave pública
+  - Chave privada
+- Sem HTTPS = **Sniffing de dados**
+
+---
+
+## Slide 17 — Idempotency Keys
+- **Rate Limiting:** evita Denial of Service e ataques repetitivos
+- **Idempotency Key:** garante que o clique duplo não crie 2 leads
+- Requisição deve ser assinada com um token único
+  - Muitos tokens de uma pessoa = block
+  - Token duplo = apenas um é realizado
+
+---
+
+## Slide 18 — CORS Correto
+**Cross-Origin Resource Sharing**
+- `Access-Control-Allow-Origin`
+- **Nunca use `*`**
+- Bônus: nunca use `import *` no Python — é feio, impraticável, ruim, tosco, desajeitado, paia, zoado, péssimo, esquisito e fed
+
+---
+
+## Slide 19 — Seção: O Cofre
+
+---
+
+## Slide 20 — Criptografia em Repouso
+- Dado no DB ≠ dado legível
+- **AES-256** para dados sensíveis
+- **bcrypt** para senhas
+- Não utilize criptografias "resolvidas" (DES e MD5)
+
+---
+
+## Slide 21 — Retenção e Descarte
+- Dado guardado = risco guardado
+- Política de retenção **(LGPD)**
+- Anonimização vs deleção física
+- O que é anonimização?
+
+---
+
+## Slide 22 — Pseudoanonimização
+- Anonimizar é **irreversível**
+- *Pseudo* — derivado do grego *pseudḗs* (ψευδής)
+- Trocar o nome por ID ou separar tabelas e guardar a junction table
+- **Reversível** através de chaves, códigos ou informação externa
+- Bom para utilizar em ML e dashboards (VIN share)
+
+---
+
+## Slide 23 — Exposição Acidental
+- Cuidado com o `.env`
+- Logs que gravam senhas
+- Endpoints de teste esquecidos
+- Logs que preservam a stack / "visão do dev"
+
+---
+
+## Slide 24 — Seção: A Caixa Preta
+
+---
+
+## Slide 25 — Logging Estruturado
+- Logs em JSON (Winston / Pino)
+- Rastreabilidade (Trace ID)
+- "Quem fez o quê, quando e onde?"
+
+---
+
+## Slide 26 — Monitoramento de Eventos
+- Dashboards de erros 5xx — erros do servidor
+- Alertas de brute force
+- Identificação de comportamento suspeito
+- Honey pots
+- Audit trail para ações críticas
+
+---
+
+## Slide 27 — GGWP!
+
+---
+
+## Slide 28 — Achievement Unlocked!
+- **Resultado da missão:** sucesso!
+- **Status Ford:** safe do safe
+- **Status projeto:** protegido contra script kiddies e bots

@@ -1,0 +1,35 @@
+# Ground Control — full stack via Docker.
+# Run with: ./start.sh (Linux/macOS) or start.bat (Windows), or `docker compose up --build`.
+#
+# platform: linux/amd64 is MANDATORY — pnpm-workspace.yaml overrides strip every
+# non-linux-x64 native binary (esbuild, rollup, @expo/ngrok-bin). On Apple Silicon
+# this runs under emulation (slower, but works).
+
+services:
+  backend:
+    build:
+      context: ./artifacts/api-server-java
+    platform: linux/amd64
+    env_file: .env
+    ports:
+      - "8080:8080" # debug / same-LAN fallback
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8080/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    platform: linux/amd64
+    env_file: .env
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8081:8081" # Metro (tunnel is outbound; mapping is for debug)
+    stdin_open: true
+    tty: true

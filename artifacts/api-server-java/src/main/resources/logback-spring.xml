@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Logging estruturado em JSON (slide 25): cada evento sai como um objeto JSON com
+  timestamp, nível, logger, mensagem, traceId (via MDC) e stack trace quando houver.
+  Pronto para ingestão em stacks de observabilidade (ELK, Loki, etc.).
+  Perfil "json" liga o encoder estruturado; o padrão mantém console legível em dev.
+-->
+<configuration>
+
+    <springProfile name="json">
+        <appender name="JSON" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+                <includeMdcKeyName>traceId</includeMdcKeyName>
+            </encoder>
+        </appender>
+        <root level="INFO">
+            <appender-ref ref="JSON"/>
+        </root>
+        <logger name="com.groundcontrol" level="INFO"/>
+        <logger name="AUDIT" level="INFO"/>
+    </springProfile>
+
+    <springProfile name="!json">
+        <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder>
+                <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level [trace=%X{traceId:-}] %logger{36} - %msg%n</pattern>
+            </encoder>
+        </appender>
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+        </root>
+        <logger name="com.groundcontrol" level="DEBUG"/>
+        <logger name="AUDIT" level="INFO"/>
+    </springProfile>
+
+</configuration>

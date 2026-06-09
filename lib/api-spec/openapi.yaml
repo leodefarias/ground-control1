@@ -1,0 +1,709 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Ground Control — Mars Mission Director API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: game
+    description: Game management
+  - name: orders
+    description: Mission orders
+  - name: events
+    description: Mission events
+  - name: comms
+    description: Communications log
+  - name: advisor
+    description: JPL AI Advisor
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /health:
+    get:
+      operationId: healthCheckAlt
+      tags: [health]
+      summary: Health check (alt)
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /game/start:
+    post:
+      operationId: startMission
+      tags: [game]
+      summary: Start a new mission
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartMissionBody"
+      responses:
+        "200":
+          description: Mission started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameState"
+
+  /game/{missionId}/state:
+    get:
+      operationId: getGameState
+      tags: [game]
+      summary: Get full mission state
+      parameters:
+        - name: missionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Full mission state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameState"
+
+  /game/{missionId}/tick:
+    post:
+      operationId: tickMission
+      tags: [game]
+      summary: Advance one turn
+      parameters:
+        - name: missionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Updated mission state after tick
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameState"
+
+  /game/{missionId}/pause:
+    post:
+      operationId: pauseMission
+      tags: [game]
+      summary: Pause an active mission
+      parameters:
+        - name: missionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Mission state after pausing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameState"
+
+  /game/{missionId}/resume:
+    post:
+      operationId: resumeMission
+      tags: [game]
+      summary: Resume a paused mission
+      parameters:
+        - name: missionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Mission state after resuming
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameState"
+
+  /orders/send:
+    post:
+      operationId: sendOrder
+      tags: [orders]
+      summary: Send an order to the crew
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendOrderBody"
+      responses:
+        "200":
+          description: Order queued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /orders/{missionId}:
+    get:
+      operationId: getOrders
+      tags: [orders]
+      summary: Get all orders for a mission
+      parameters:
+        - name: missionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Orders list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrdersResponse"
+
+  /events/{missionId}:
+    get:
+      operationId: getEvents
+      tags: [events]
+      summary: Get active unresolved events
+      parameters:
+        - name: missionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Events list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventsResponse"
+
+  /events/{eventId}/resolve:
+    post:
+      operationId: resolveEvent
+      tags: [events]
+      summary: Mark an event as resolved
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Event resolved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MissionEvent"
+
+  /comms/{missionId}:
+    get:
+      operationId: getComms
+      tags: [comms]
+      summary: Get arrived communications
+      parameters:
+        - name: missionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Communications list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommsResponse"
+
+  /advisor:
+    post:
+      operationId: requestAdvisor
+      tags: [advisor]
+      summary: Request JPL AI advisor analysis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdvisorRequestBody"
+      responses:
+        "200":
+          description: Advisor analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdvisorResponse"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    StartMissionBody:
+      type: object
+      properties:
+        player_name:
+          type: string
+      required:
+        - player_name
+
+    SendOrderBody:
+      type: object
+      properties:
+        mission_id:
+          type: string
+        order_type:
+          type: string
+        target_crew_id:
+          type: string
+          nullable: true
+        checklist_id:
+          type: string
+          nullable: true
+        event_id:
+          type: string
+          nullable: true
+      required:
+        - mission_id
+        - order_type
+
+    AdvisorRequestBody:
+      type: object
+      properties:
+        mission_id:
+          type: string
+      required:
+        - mission_id
+
+    Mission:
+      type: object
+      properties:
+        id:
+          type: string
+        playerName:
+          type: string
+        missionName:
+          type: string
+        currentTurn:
+          type: integer
+        currentSol:
+          type: integer
+        missionDay:
+          type: integer
+        phase:
+          type: integer
+        distanceKm:
+          type: number
+        score:
+          type: integer
+        inBlackout:
+          type: boolean
+        blackoutEndsAtTurn:
+          type: integer
+          nullable: true
+        status:
+          type: string
+        startedAt:
+          type: string
+        updatedAt:
+          type: string
+        commDelay:
+          type: integer
+        signalMinutes:
+          type: number
+        phaseName:
+          type: string
+      required:
+        - id
+        - playerName
+        - missionName
+        - currentTurn
+        - currentSol
+        - missionDay
+        - phase
+        - distanceKm
+        - score
+        - inBlackout
+        - status
+        - commDelay
+        - signalMinutes
+        - phaseName
+
+    CrewMember:
+      type: object
+      properties:
+        id:
+          type: string
+        missionId:
+          type: string
+        crewId:
+          type: string
+        crewName:
+          type: string
+        role:
+          type: string
+        health:
+          type: number
+        morale:
+          type: number
+        fatigue:
+          type: number
+        status:
+          type: string
+        emoji:
+          type: string
+        personality:
+          type: string
+        currentTaskId:
+          type: string
+          nullable: true
+        currentOrderId:
+          type: string
+          nullable: true
+        taskEndsAtTurn:
+          type: integer
+          nullable: true
+      required:
+        - id
+        - missionId
+        - crewId
+        - crewName
+        - role
+        - health
+        - morale
+        - fatigue
+        - status
+        - emoji
+        - personality
+
+    ShipResource:
+      type: object
+      properties:
+        id:
+          type: string
+        missionId:
+          type: string
+        resourceKey:
+          type: string
+        currentValue:
+          type: number
+        maxValue:
+          type: number
+      required:
+        - id
+        - missionId
+        - resourceKey
+        - currentValue
+        - maxValue
+
+    MissionEvent:
+      type: object
+      properties:
+        id:
+          type: string
+        missionId:
+          type: string
+        turnNumber:
+          type: integer
+        eventId:
+          type: string
+        eventName:
+          type: string
+        severity:
+          type: string
+        description:
+          type: string
+        isResolved:
+          type: boolean
+        isBlackout:
+          type: boolean
+        resolvedBy:
+          type: string
+          nullable: true
+        affectedCrewId:
+          type: string
+          nullable: true
+        occurredAt:
+          type: string
+        deadlineAt:
+          type: string
+          nullable: true
+      required:
+        - id
+        - missionId
+        - turnNumber
+        - eventId
+        - eventName
+        - severity
+        - description
+        - isResolved
+        - isBlackout
+
+    Order:
+      type: object
+      properties:
+        id:
+          type: string
+        missionId:
+          type: string
+        orderType:
+          type: string
+        orderName:
+          type: string
+        targetCrewId:
+          type: string
+          nullable: true
+        targetChecklistId:
+          type: string
+          nullable: true
+        targetEventId:
+          type: string
+          nullable: true
+        executesAtTurn:
+          type: integer
+        status:
+          type: string
+        resultText:
+          type: string
+          nullable: true
+        sentAt:
+          type: string
+        executedAt:
+          type: string
+          nullable: true
+        turnsUntilExecution:
+          type: integer
+        durationTurns:
+          type: integer
+      required:
+        - id
+        - missionId
+        - orderType
+        - orderName
+        - executesAtTurn
+        - status
+        - turnsUntilExecution
+        - durationTurns
+
+    CommMessage:
+      type: object
+      properties:
+        id:
+          type: string
+        missionId:
+          type: string
+        turnNumber:
+          type: integer
+        sender:
+          type: string
+        senderRole:
+          type: string
+        message:
+          type: string
+        isFromCrew:
+          type: boolean
+        isAutonomous:
+          type: boolean
+        arrivesAtTurn:
+          type: integer
+        isRead:
+          type: boolean
+        sentAt:
+          type: string
+      required:
+        - id
+        - missionId
+        - turnNumber
+        - sender
+        - senderRole
+        - message
+        - isFromCrew
+        - isAutonomous
+        - arrivesAtTurn
+        - isRead
+
+    AdvisorPriority:
+      type: object
+      properties:
+        urgencia:
+          type: string
+        acao:
+          type: string
+        motivo:
+          type: string
+      required:
+        - urgencia
+        - acao
+        - motivo
+
+    AdvisorResponse:
+      type: object
+      properties:
+        situacao_geral:
+          type: string
+        avaliacao:
+          type: string
+        prioridades:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdvisorPriority"
+        risco_missao:
+          type: number
+        distancia_terra:
+          type: string
+        tempo_sinal:
+          type: string
+        nota_cientifica:
+          type: string
+        savedAt:
+          type: string
+      required:
+        - situacao_geral
+        - avaliacao
+        - prioridades
+        - risco_missao
+        - distancia_terra
+        - tempo_sinal
+        - nota_cientifica
+
+    GameState:
+      type: object
+      properties:
+        mission:
+          $ref: "#/components/schemas/Mission"
+        crew:
+          type: array
+          items:
+            $ref: "#/components/schemas/CrewMember"
+        resources:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShipResource"
+        activeEvents:
+          type: array
+          items:
+            $ref: "#/components/schemas/MissionEvent"
+        pendingOrders:
+          type: array
+          items:
+            $ref: "#/components/schemas/Order"
+        checklists:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChecklistItem"
+        unreadCommsCount:
+          type: integer
+        gameOver:
+          type: boolean
+        gameOverReason:
+          type: string
+          nullable: true
+      required:
+        - mission
+        - crew
+        - resources
+        - activeEvents
+        - pendingOrders
+        - checklists
+        - unreadCommsCount
+        - gameOver
+
+    OrdersResponse:
+      type: object
+      properties:
+        pending:
+          type: array
+          items:
+            $ref: "#/components/schemas/Order"
+        executing:
+          type: array
+          items:
+            $ref: "#/components/schemas/Order"
+        completed:
+          type: array
+          items:
+            $ref: "#/components/schemas/Order"
+        failed:
+          type: array
+          items:
+            $ref: "#/components/schemas/Order"
+      required:
+        - pending
+        - executing
+        - completed
+        - failed
+
+    EventsResponse:
+      type: object
+      properties:
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/MissionEvent"
+      required:
+        - events
+
+    CommsResponse:
+      type: object
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/CommMessage"
+        unreadCount:
+          type: integer
+      required:
+        - messages
+        - unreadCount
+
+    ChecklistItem:
+      type: object
+      properties:
+        id:
+          type: string
+        missionId:
+          type: string
+        sol:
+          type: integer
+        taskId:
+          type: string
+        taskName:
+          type: string
+        isCompleted:
+          type: boolean
+        assignedCrewId:
+          type: string
+          nullable: true
+      required:
+        - id
+        - missionId
+        - sol
+        - taskId
+        - taskName
+        - isCompleted

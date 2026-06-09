@@ -1,0 +1,395 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<archimate:model xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:archimate="http://www.archimatetool.com/archimate" name="Ground Control - Arquitetura da Solucao" id="model-ground-control" version="5.0.0">
+  <folder name="Motivation" id="fld-motivation" type="motivation">
+    <element xsi:type="archimate:Stakeholder" id="s1" name="FIAP / Educador"/>
+    <element xsi:type="archimate:Stakeholder" id="s2" name="Aprendiz — Diretor de Solo"/>
+    <element xsi:type="archimate:Stakeholder" id="s3" name="Equipe de Suporte Tecnico"/>
+    <element xsi:type="archimate:Driver" id="d1" name="Economia espacial (ODS 9)"/>
+    <element xsi:type="archimate:Goal" id="g1" name="Formar talento p/ operacao espacial"/>
+    <element xsi:type="archimate:Goal" id="g2" name="Engajamento e fidelidade da simulacao"/>
+    <element xsi:type="archimate:Goal" id="g3" name="Confianca e disponibilidade (escala)"/>
+    <element xsi:type="archimate:Requirement" id="r1" name="Confidencialidade de PII (LGPD)"/>
+    <element xsi:type="archimate:Requirement" id="r2" name="Integridade da simulacao"/>
+    <element xsi:type="archimate:Requirement" id="r3" name="Disponibilidade do servico"/>
+    <element xsi:type="archimate:Requirement" id="r4" name="Controle de acesso (RBAC + JWT)"/>
+    <element xsi:type="archimate:Requirement" id="r5" name="Idempotencia de comandos"/>
+    <element xsi:type="archimate:Constraint" id="c1" name="ISO/IEC 27001"/>
+    <element xsi:type="archimate:Constraint" id="c2" name="LGPD"/>
+    <element xsi:type="archimate:Constraint" id="c3" name="Segredos apenas em ambiente (env)"/>
+    <element xsi:type="archimate:Constraint" id="c4" name="HTTPS/TLS obrigatorio"/>
+  </folder>
+  <folder name="Business" id="fld-business" type="business">
+    <element xsi:type="archimate:BusinessActor" id="ba1" name="Diretor de Solo (Jogador)"/>
+    <element xsi:type="archimate:BusinessRole" id="br1" name="Admin (operacao)"/>
+    <element xsi:type="archimate:BusinessRole" id="br2" name="Analista (operacao)"/>
+    <element xsi:type="archimate:BusinessActor" id="ba2" name="Tripulacao Autonoma (nave)"/>
+    <element xsi:type="archimate:BusinessActor" id="ba3" name="Operador de Suporte"/>
+    <element xsi:type="archimate:BusinessProcess" id="bp1" name="Autenticar"/>
+    <element xsi:type="archimate:BusinessProcess" id="bp2" name="Iniciar missao"/>
+    <element xsi:type="archimate:BusinessProcess" id="bp3" name="Enviar ordem (atraso de sinal)"/>
+    <element xsi:type="archimate:BusinessProcess" id="bp4" name="Receber telemetria"/>
+    <element xsi:type="archimate:BusinessProcess" id="bp5" name="Resolver evento / blackout"/>
+    <element xsi:type="archimate:BusinessProcess" id="bp6" name="Consultar conselheiro IA"/>
+    <element xsi:type="archimate:BusinessProcess" id="bp7" name="Operar suporte tecnico"/>
+    <element xsi:type="archimate:BusinessService" id="bs1" name="Treinamento de Operacao Espacial"/>
+    <element xsi:type="archimate:BusinessService" id="bs2" name="Suporte Tecnico"/>
+  </folder>
+  <folder name="Application" id="fld-application" type="application">
+    <element xsi:type="archimate:ApplicationComponent" id="ac1" name="App Ground Control (Expo/React Native)"/>
+    <element xsi:type="archimate:ApplicationComponent" id="ac2" name="API Ares Mission (Spring Boot, Java 21)"/>
+    <element xsi:type="archimate:ApplicationComponent" id="ac3" name="GameEngineService"/>
+    <element xsi:type="archimate:ApplicationComponent" id="ac4" name="AutonomyEngineService"/>
+    <element xsi:type="archimate:ApplicationComponent" id="ac5" name="MissionTickerService (scheduler)"/>
+    <element xsi:type="archimate:ApplicationComponent" id="ac6" name="CryptoService (AES-256-GCM)"/>
+    <element xsi:type="archimate:ApplicationComponent" id="ac7" name="OpenAiService"/>
+    <element xsi:type="archimate:ApplicationComponent" id="ac8" name="AuditService"/>
+    <element xsi:type="archimate:ApplicationService" id="as1" name="Auth /auth/login"/>
+    <element xsi:type="archimate:ApplicationService" id="as2" name="Game &amp; Telemetria /game/*"/>
+    <element xsi:type="archimate:ApplicationService" id="as3" name="Ordens /orders/*"/>
+    <element xsi:type="archimate:ApplicationService" id="as4" name="Eventos /events/*"/>
+    <element xsi:type="archimate:ApplicationService" id="as5" name="Comms /comms/*"/>
+    <element xsi:type="archimate:ApplicationService" id="as6" name="Advisor IA /advisor"/>
+    <element xsi:type="archimate:DataObject" id="do1" name="Estado da Missao (missions, crew_status, ship_resources, orders_queue, mission_events, comms_log, advisor_logs, checklists)"/>
+    <element xsi:type="archimate:DataObject" id="do2" name="PII cifrada (player_name, AES-256)"/>
+    <element xsi:type="archimate:DataObject" id="do3" name="Trilha de auditoria (audit_log)"/>
+  </folder>
+  <folder name="Technology" id="fld-technology" type="technology">
+    <element xsi:type="archimate:Node" id="tn1" name="Container Frontend / Metro :8081 (Docker)"/>
+    <element xsi:type="archimate:Node" id="tn2" name="Container Backend Spring Boot :8080 (Docker)"/>
+    <element xsi:type="archimate:Node" id="tn3" name="Oracle Database (FIAP)"/>
+    <element xsi:type="archimate:Node" id="tn4" name="OpenAI API (servico externo)"/>
+    <element xsi:type="archimate:TechnologyService" id="ts1" name="REST / HTTPS (TLS 1.2+)"/>
+    <element xsi:type="archimate:TechnologyService" id="ts2" name="JDBC (Oracle)"/>
+    <element xsi:type="archimate:TechnologyService" id="ts3" name="OpenAI Chat API"/>
+    <element xsi:type="archimate:CommunicationNetwork" id="nw1" name="Rede: CORS allowlist + rate limiting + reverse-proxy TLS"/>
+    <element xsi:type="archimate:Artifact" id="ar1" name="JWT (HS256 Bearer)"/>
+    <element xsi:type="archimate:Artifact" id="ar2" name="docker-compose.yml"/>
+  </folder>
+  <folder name="Relations" id="fld-relations" type="relations">
+    <element xsi:type="archimate:AssociationRelationship" id="rel-0001" source="s1" target="d1"/>
+    <element xsi:type="archimate:InfluenceRelationship" id="rel-0002" source="d1" target="g1"/>
+    <element xsi:type="archimate:AssociationRelationship" id="rel-0003" source="s1" target="g1"/>
+    <element xsi:type="archimate:AssociationRelationship" id="rel-0004" source="s2" target="g2"/>
+    <element xsi:type="archimate:AssociationRelationship" id="rel-0005" source="s3" target="g3"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel-0006" source="r1" target="g3"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel-0007" source="r2" target="g2"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel-0008" source="r3" target="g3"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel-0009" source="r4" target="g3"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel-0010" source="r5" target="g2"/>
+    <element xsi:type="archimate:InfluenceRelationship" id="rel-0011" source="c2" target="r1"/>
+    <element xsi:type="archimate:InfluenceRelationship" id="rel-0012" source="c1" target="r4"/>
+    <element xsi:type="archimate:InfluenceRelationship" id="rel-0013" source="c3" target="r1"/>
+    <element xsi:type="archimate:InfluenceRelationship" id="rel-0014" source="c4" target="r1"/>
+    <element xsi:type="archimate:AssignmentRelationship" id="rel-0015" source="br1" target="bp1"/>
+    <element xsi:type="archimate:AssignmentRelationship" id="rel-0016" source="br2" target="bp1"/>
+    <element xsi:type="archimate:AssignmentRelationship" id="rel-0017" source="ba1" target="bp2"/>
+    <element xsi:type="archimate:AssignmentRelationship" id="rel-0018" source="ba1" target="bp3"/>
+    <element xsi:type="archimate:AssignmentRelationship" id="rel-0019" source="ba1" target="bp4"/>
+    <element xsi:type="archimate:AssignmentRelationship" id="rel-0020" source="ba1" target="bp6"/>
+    <element xsi:type="archimate:AssignmentRelationship" id="rel-0021" source="ba2" target="bp5"/>
+    <element xsi:type="archimate:AssignmentRelationship" id="rel-0022" source="ba3" target="bp7"/>
+    <element xsi:type="archimate:TriggeringRelationship" id="rel-0023" source="bp1" target="bp2"/>
+    <element xsi:type="archimate:TriggeringRelationship" id="rel-0024" source="bp2" target="bp3"/>
+    <element xsi:type="archimate:TriggeringRelationship" id="rel-0025" source="bp3" target="bp4"/>
+    <element xsi:type="archimate:TriggeringRelationship" id="rel-0026" source="bp4" target="bp5"/>
+    <element xsi:type="archimate:TriggeringRelationship" id="rel-0027" source="bp5" target="bp6"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel-0028" source="bp3" target="bs1"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel-0029" source="bp6" target="bs1"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel-0030" source="bp7" target="bs2"/>
+    <element xsi:type="archimate:ServingRelationship" id="rel-0031" source="bs1" target="ba1"/>
+    <element xsi:type="archimate:ServingRelationship" id="rel-0032" source="bs2" target="ba1"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel-0033" source="bs1" target="g1"/>
+    <element xsi:type="archimate:CompositionRelationship" id="rel-0034" source="ac2" target="ac3"/>
+    <element xsi:type="archimate:CompositionRelationship" id="rel-0035" source="ac2" target="ac4"/>
+    <element xsi:type="archimate:CompositionRelationship" id="rel-0036" source="ac2" target="ac5"/>
+    <element xsi:type="archimate:CompositionRelationship" id="rel-0037" source="ac2" target="ac6"/>
+    <element xsi:type="archimate:CompositionRelationship" id="rel-0038" source="ac2" target="ac7"/>
+    <element xsi:type="archimate:CompositionRelationship" id="rel-0039" source="ac2" target="ac8"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel-0040" source="ac2" target="as1"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel-0041" source="ac3" target="as2"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel-0042" source="ac3" target="as3"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel-0043" source="ac3" target="as4"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel-0044" source="ac2" target="as5"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel-0045" source="ac7" target="as6"/>
+    <element xsi:type="archimate:ServingRelationship" id="rel-0046" source="as1" target="ac1"/>
+    <element xsi:type="archimate:ServingRelationship" id="rel-0047" source="as2" target="ac1"/>
+    <element xsi:type="archimate:ServingRelationship" id="rel-0048" source="as3" target="ac1"/>
+    <element xsi:type="archimate:ServingRelationship" id="rel-0049" source="as4" target="ac1"/>
+    <element xsi:type="archimate:ServingRelationship" id="rel-0050" source="as5" target="ac1"/>
+    <element xsi:type="archimate:ServingRelationship" id="rel-0051" source="as6" target="ac1"/>
+    <element xsi:type="archimate:AccessRelationship" id="rel-0052" source="ac3" target="do1"/>
+    <element xsi:type="archimate:AccessRelationship" id="rel-0053" source="ac4" target="do1"/>
+    <element xsi:type="archimate:AccessRelationship" id="rel-0054" source="ac6" target="do2"/>
+    <element xsi:type="archimate:AccessRelationship" id="rel-0055" source="ac8" target="do3"/>
+    <element xsi:type="archimate:ServingRelationship" id="rel-0056" source="as1" target="bp1"/>
+    <element xsi:type="archimate:ServingRelationship" id="rel-0057" source="as2" target="bp4"/>
+    <element xsi:type="archimate:ServingRelationship" id="rel-0058" source="as3" target="bp3"/>
+    <element xsi:type="archimate:ServingRelationship" id="rel-0059" source="as6" target="bp6"/>
+    <element xsi:type="archimate:ServingRelationship" id="rel-0060" source="as4" target="bp5"/>
+    <element xsi:type="archimate:AssignmentRelationship" id="rel-0061" source="tn1" target="ac1"/>
+    <element xsi:type="archimate:AssignmentRelationship" id="rel-0062" source="tn2" target="ac2"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel-0063" source="tn2" target="ts1"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel-0064" source="tn3" target="ts2"/>
+    <element xsi:type="archimate:RealizationRelationship" id="rel-0065" source="tn4" target="ts3"/>
+    <element xsi:type="archimate:ServingRelationship" id="rel-0066" source="ts1" target="ac1"/>
+    <element xsi:type="archimate:ServingRelationship" id="rel-0067" source="ts2" target="ac2"/>
+    <element xsi:type="archimate:ServingRelationship" id="rel-0068" source="ts3" target="ac7"/>
+    <element xsi:type="archimate:AssociationRelationship" id="rel-0069" source="tn1" target="nw1"/>
+    <element xsi:type="archimate:AssociationRelationship" id="rel-0070" source="nw1" target="tn2"/>
+    <element xsi:type="archimate:ServingRelationship" id="rel-0071" source="tn3" target="tn2"/>
+    <element xsi:type="archimate:AssociationRelationship" id="rel-0072" source="ar1" target="as1"/>
+    <element xsi:type="archimate:AssociationRelationship" id="rel-0073" source="ar2" target="tn2"/>
+    <element xsi:type="archimate:AssociationRelationship" id="rel-0074" source="do1" target="tn3"/>
+    <element xsi:type="archimate:AssociationRelationship" id="rel-0075" source="do3" target="tn3"/>
+  </folder>
+  <folder name="Views" id="fld-views" type="diagrams">
+    <element xsi:type="archimate:ArchimateDiagramModel" id="view-main" name="Ground Control - Visao Geral (4 camadas)">
+      <child xsi:type="archimate:DiagramObject" id="do-s1" fillColor="#f2f2f2" archimateElement="s1">
+        <bounds x="30" y="30" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0001" source="do-s1" target="do-d1" archimateRelationship="rel-0001"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0003" source="do-s1" target="do-g1" archimateRelationship="rel-0003"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-s2" fillColor="#f2f2f2" archimateElement="s2">
+        <bounds x="245" y="30" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0004" source="do-s2" target="do-g2" archimateRelationship="rel-0004"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-s3" fillColor="#f2f2f2" archimateElement="s3">
+        <bounds x="460" y="30" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0005" source="do-s3" target="do-g3" archimateRelationship="rel-0005"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-d1" targetConnections="con-0001" fillColor="#f2f2f2" archimateElement="d1">
+        <bounds x="675" y="30" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0002" source="do-d1" target="do-g1" archimateRelationship="rel-0002"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-g1" targetConnections="con-0002 con-0003 con-0033" fillColor="#f2f2f2" archimateElement="g1">
+        <bounds x="30" y="110" width="185" height="58"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-g2" targetConnections="con-0004 con-0007 con-0010" fillColor="#f2f2f2" archimateElement="g2">
+        <bounds x="245" y="110" width="185" height="58"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-g3" targetConnections="con-0005 con-0006 con-0008 con-0009" fillColor="#f2f2f2" archimateElement="g3">
+        <bounds x="460" y="110" width="185" height="58"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-r1" targetConnections="con-0011 con-0013 con-0014" fillColor="#f2f2f2" archimateElement="r1">
+        <bounds x="30" y="190" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0006" source="do-r1" target="do-g3" archimateRelationship="rel-0006"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-r2" fillColor="#f2f2f2" archimateElement="r2">
+        <bounds x="245" y="190" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0007" source="do-r2" target="do-g2" archimateRelationship="rel-0007"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-r3" fillColor="#f2f2f2" archimateElement="r3">
+        <bounds x="460" y="190" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0008" source="do-r3" target="do-g3" archimateRelationship="rel-0008"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-r4" targetConnections="con-0012" fillColor="#f2f2f2" archimateElement="r4">
+        <bounds x="675" y="190" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0009" source="do-r4" target="do-g3" archimateRelationship="rel-0009"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-r5" fillColor="#f2f2f2" archimateElement="r5">
+        <bounds x="890" y="190" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0010" source="do-r5" target="do-g2" archimateRelationship="rel-0010"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-c1" fillColor="#f2f2f2" archimateElement="c1">
+        <bounds x="30" y="270" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0012" source="do-c1" target="do-r4" archimateRelationship="rel-0012"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-c2" fillColor="#f2f2f2" archimateElement="c2">
+        <bounds x="245" y="270" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0011" source="do-c2" target="do-r1" archimateRelationship="rel-0011"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-c3" fillColor="#f2f2f2" archimateElement="c3">
+        <bounds x="460" y="270" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0013" source="do-c3" target="do-r1" archimateRelationship="rel-0013"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-c4" fillColor="#f2f2f2" archimateElement="c4">
+        <bounds x="675" y="270" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0014" source="do-c4" target="do-r1" archimateRelationship="rel-0014"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-ba1" targetConnections="con-0031 con-0032" fillColor="#ffffb5" archimateElement="ba1">
+        <bounds x="30" y="395" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0017" source="do-ba1" target="do-bp2" archimateRelationship="rel-0017"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0018" source="do-ba1" target="do-bp3" archimateRelationship="rel-0018"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0019" source="do-ba1" target="do-bp4" archimateRelationship="rel-0019"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0020" source="do-ba1" target="do-bp6" archimateRelationship="rel-0020"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-br1" fillColor="#ffffb5" archimateElement="br1">
+        <bounds x="245" y="395" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0015" source="do-br1" target="do-bp1" archimateRelationship="rel-0015"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-br2" fillColor="#ffffb5" archimateElement="br2">
+        <bounds x="460" y="395" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0016" source="do-br2" target="do-bp1" archimateRelationship="rel-0016"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-ba2" fillColor="#ffffb5" archimateElement="ba2">
+        <bounds x="675" y="395" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0021" source="do-ba2" target="do-bp5" archimateRelationship="rel-0021"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-ba3" fillColor="#ffffb5" archimateElement="ba3">
+        <bounds x="890" y="395" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0022" source="do-ba3" target="do-bp7" archimateRelationship="rel-0022"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-bp1" targetConnections="con-0015 con-0016 con-0056" fillColor="#ffffb5" archimateElement="bp1">
+        <bounds x="30" y="475" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0023" source="do-bp1" target="do-bp2" archimateRelationship="rel-0023"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-bp2" targetConnections="con-0017 con-0023" fillColor="#ffffb5" archimateElement="bp2">
+        <bounds x="245" y="475" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0024" source="do-bp2" target="do-bp3" archimateRelationship="rel-0024"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-bp3" targetConnections="con-0018 con-0024 con-0058" fillColor="#ffffb5" archimateElement="bp3">
+        <bounds x="460" y="475" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0025" source="do-bp3" target="do-bp4" archimateRelationship="rel-0025"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0028" source="do-bp3" target="do-bs1" archimateRelationship="rel-0028"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-bp4" targetConnections="con-0019 con-0025 con-0057" fillColor="#ffffb5" archimateElement="bp4">
+        <bounds x="675" y="475" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0026" source="do-bp4" target="do-bp5" archimateRelationship="rel-0026"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-bp5" targetConnections="con-0021 con-0026 con-0060" fillColor="#ffffb5" archimateElement="bp5">
+        <bounds x="890" y="475" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0027" source="do-bp5" target="do-bp6" archimateRelationship="rel-0027"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-bp6" targetConnections="con-0020 con-0027 con-0059" fillColor="#ffffb5" archimateElement="bp6">
+        <bounds x="1105" y="475" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0029" source="do-bp6" target="do-bs1" archimateRelationship="rel-0029"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-bp7" targetConnections="con-0022" fillColor="#ffffb5" archimateElement="bp7">
+        <bounds x="1320" y="475" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0030" source="do-bp7" target="do-bs2" archimateRelationship="rel-0030"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-bs1" targetConnections="con-0028 con-0029" fillColor="#ffffb5" archimateElement="bs1">
+        <bounds x="30" y="555" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0031" source="do-bs1" target="do-ba1" archimateRelationship="rel-0031"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0033" source="do-bs1" target="do-g1" archimateRelationship="rel-0033"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-bs2" targetConnections="con-0030" fillColor="#ffffb5" archimateElement="bs2">
+        <bounds x="245" y="555" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0032" source="do-bs2" target="do-ba1" archimateRelationship="rel-0032"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-ac1" targetConnections="con-0046 con-0047 con-0048 con-0049 con-0050 con-0051 con-0061 con-0066" fillColor="#b5ffff" archimateElement="ac1">
+        <bounds x="30" y="680" width="185" height="58"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-ac2" targetConnections="con-0062 con-0067" fillColor="#b5ffff" archimateElement="ac2">
+        <bounds x="245" y="680" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0034" source="do-ac2" target="do-ac3" archimateRelationship="rel-0034"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0035" source="do-ac2" target="do-ac4" archimateRelationship="rel-0035"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0036" source="do-ac2" target="do-ac5" archimateRelationship="rel-0036"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0037" source="do-ac2" target="do-ac6" archimateRelationship="rel-0037"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0038" source="do-ac2" target="do-ac7" archimateRelationship="rel-0038"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0039" source="do-ac2" target="do-ac8" archimateRelationship="rel-0039"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0040" source="do-ac2" target="do-as1" archimateRelationship="rel-0040"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0044" source="do-ac2" target="do-as5" archimateRelationship="rel-0044"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-ac3" targetConnections="con-0034" fillColor="#b5ffff" archimateElement="ac3">
+        <bounds x="460" y="680" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0041" source="do-ac3" target="do-as2" archimateRelationship="rel-0041"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0042" source="do-ac3" target="do-as3" archimateRelationship="rel-0042"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0043" source="do-ac3" target="do-as4" archimateRelationship="rel-0043"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0052" source="do-ac3" target="do-do1" archimateRelationship="rel-0052"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-ac4" targetConnections="con-0035" fillColor="#b5ffff" archimateElement="ac4">
+        <bounds x="675" y="680" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0053" source="do-ac4" target="do-do1" archimateRelationship="rel-0053"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-ac5" targetConnections="con-0036" fillColor="#b5ffff" archimateElement="ac5">
+        <bounds x="890" y="680" width="185" height="58"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-ac6" targetConnections="con-0037" fillColor="#b5ffff" archimateElement="ac6">
+        <bounds x="1105" y="680" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0054" source="do-ac6" target="do-do2" archimateRelationship="rel-0054"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-ac7" targetConnections="con-0038 con-0068" fillColor="#b5ffff" archimateElement="ac7">
+        <bounds x="1320" y="680" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0045" source="do-ac7" target="do-as6" archimateRelationship="rel-0045"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-ac8" targetConnections="con-0039" fillColor="#b5ffff" archimateElement="ac8">
+        <bounds x="1535" y="680" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0055" source="do-ac8" target="do-do3" archimateRelationship="rel-0055"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-as1" targetConnections="con-0040 con-0072" fillColor="#b5ffff" archimateElement="as1">
+        <bounds x="30" y="760" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0046" source="do-as1" target="do-ac1" archimateRelationship="rel-0046"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0056" source="do-as1" target="do-bp1" archimateRelationship="rel-0056"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-as2" targetConnections="con-0041" fillColor="#b5ffff" archimateElement="as2">
+        <bounds x="245" y="760" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0047" source="do-as2" target="do-ac1" archimateRelationship="rel-0047"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0057" source="do-as2" target="do-bp4" archimateRelationship="rel-0057"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-as3" targetConnections="con-0042" fillColor="#b5ffff" archimateElement="as3">
+        <bounds x="460" y="760" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0048" source="do-as3" target="do-ac1" archimateRelationship="rel-0048"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0058" source="do-as3" target="do-bp3" archimateRelationship="rel-0058"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-as4" targetConnections="con-0043" fillColor="#b5ffff" archimateElement="as4">
+        <bounds x="675" y="760" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0049" source="do-as4" target="do-ac1" archimateRelationship="rel-0049"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0060" source="do-as4" target="do-bp5" archimateRelationship="rel-0060"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-as5" targetConnections="con-0044" fillColor="#b5ffff" archimateElement="as5">
+        <bounds x="890" y="760" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0050" source="do-as5" target="do-ac1" archimateRelationship="rel-0050"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-as6" targetConnections="con-0045" fillColor="#b5ffff" archimateElement="as6">
+        <bounds x="1105" y="760" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0051" source="do-as6" target="do-ac1" archimateRelationship="rel-0051"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0059" source="do-as6" target="do-bp6" archimateRelationship="rel-0059"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-do1" targetConnections="con-0052 con-0053" fillColor="#b5ffff" archimateElement="do1">
+        <bounds x="30" y="840" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0074" source="do-do1" target="do-tn3" archimateRelationship="rel-0074"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-do2" targetConnections="con-0054" fillColor="#b5ffff" archimateElement="do2">
+        <bounds x="245" y="840" width="185" height="58"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-do3" targetConnections="con-0055" fillColor="#b5ffff" archimateElement="do3">
+        <bounds x="460" y="840" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0075" source="do-do3" target="do-tn3" archimateRelationship="rel-0075"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-tn1" fillColor="#c9e7b8" archimateElement="tn1">
+        <bounds x="30" y="965" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0061" source="do-tn1" target="do-ac1" archimateRelationship="rel-0061"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0069" source="do-tn1" target="do-nw1" archimateRelationship="rel-0069"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-tn2" targetConnections="con-0070 con-0071 con-0073" fillColor="#c9e7b8" archimateElement="tn2">
+        <bounds x="245" y="965" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0062" source="do-tn2" target="do-ac2" archimateRelationship="rel-0062"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0063" source="do-tn2" target="do-ts1" archimateRelationship="rel-0063"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-tn3" targetConnections="con-0074 con-0075" fillColor="#c9e7b8" archimateElement="tn3">
+        <bounds x="460" y="965" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0064" source="do-tn3" target="do-ts2" archimateRelationship="rel-0064"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0071" source="do-tn3" target="do-tn2" archimateRelationship="rel-0071"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-tn4" fillColor="#c9e7b8" archimateElement="tn4">
+        <bounds x="675" y="965" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0065" source="do-tn4" target="do-ts3" archimateRelationship="rel-0065"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-ts1" targetConnections="con-0063" fillColor="#c9e7b8" archimateElement="ts1">
+        <bounds x="30" y="1045" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0066" source="do-ts1" target="do-ac1" archimateRelationship="rel-0066"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-ts2" targetConnections="con-0064" fillColor="#c9e7b8" archimateElement="ts2">
+        <bounds x="245" y="1045" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0067" source="do-ts2" target="do-ac2" archimateRelationship="rel-0067"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-ts3" targetConnections="con-0065" fillColor="#c9e7b8" archimateElement="ts3">
+        <bounds x="460" y="1045" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0068" source="do-ts3" target="do-ac7" archimateRelationship="rel-0068"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-nw1" targetConnections="con-0069" fillColor="#c9e7b8" archimateElement="nw1">
+        <bounds x="675" y="1045" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0070" source="do-nw1" target="do-tn2" archimateRelationship="rel-0070"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-ar1" fillColor="#c9e7b8" archimateElement="ar1">
+        <bounds x="30" y="1125" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0072" source="do-ar1" target="do-as1" archimateRelationship="rel-0072"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" id="do-ar2" fillColor="#c9e7b8" archimateElement="ar2">
+        <bounds x="245" y="1125" width="185" height="58"/>
+        <sourceConnection xsi:type="archimate:Connection" id="con-0073" source="do-ar2" target="do-tn2" archimateRelationship="rel-0073"/>
+      </child>
+    </element>
+  </folder>
+</archimate:model>

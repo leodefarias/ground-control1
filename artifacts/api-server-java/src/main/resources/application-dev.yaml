@@ -1,0 +1,22 @@
+# Profile "dev" (ATIVO POR PADRÃO — ver application.yaml).
+# Objetivo: qualquer um que clone o repo roda o backend sem Oracle nem segredos externos.
+#
+# - Banco: H2 em memória, MODE=Oracle (aceita a DDL Oracle do SchemaInitializer:
+#   VARCHAR2 / NUMBER / CLOB / FLOAT / TIMESTAMP / SYSTIMESTAMP).
+#   Dados são efêmeros: somem quando o processo reinicia.
+# - Segredos: defaults DEV-ONLY abaixo. Se DATA_ENCRYPTION_KEY / JWT_SECRET vierem
+#   do .env, eles vencem (${VAR:default}). NUNCA use estes defaults em produção.
+#
+# Produção: SPRING_PROFILES_ACTIVE=prod usa application.yaml (Oracle + fail-fast).
+spring:
+  datasource:
+    url: jdbc:h2:mem:ares;MODE=Oracle;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-ares-jwt-secret-trocar-em-producao-min32}
+  crypto:
+    data-key: ${DATA_ENCRYPTION_KEY:VxD5ElWIuq5SJu5n0dg7gnJGVZJUwXVrtUsY8FBciPI=}

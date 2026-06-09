@@ -1,0 +1,62 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+  tomcat:
+    max-swallow-size: 2MB        # limita corpo de requisição (anti flooding — slide 9)
+    max-http-form-post-size: 2MB
+  # HTTPS/TLS (slide 16): ativado pelo profile "tls", lendo o keystore de env.
+  # Em dev fica HTTP; em prod prefira terminação TLS no reverse-proxy (ver SECURITY-OPS.md).
+  ssl:
+    enabled: false
+
+spring:
+  # Profile "dev" (default) sobe com H2 em memória — roda sem Oracle/segredos externos
+  # (ver application-dev.yaml). Em produção use SPRING_PROFILES_ACTIVE=prod: aí valem
+  # os blocos abaixo (Oracle + segredos), que falham rápido se faltar algo (slide 23).
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    # Sem defaults: a aplicação falha rápido se os segredos não vierem do ambiente (slide 23).
+    url: ${ORACLE_JDBC_URL}
+    username: ${ORACLE_USER}
+    password: ${ORACLE_PASSWORD}
+    driver-class-name: oracle.jdbc.OracleDriver
+  task:
+    scheduling:
+      pool:
+        size: 2
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    time-zone: UTC
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}          # >= 32 bytes; ver SECURITY-OPS.md
+    exp-minutes: ${JWT_EXP_MINUTES:120}
+  crypto:
+    data-key: ${DATA_ENCRYPTION_KEY}   # chave AES-256 em base64 (32 bytes)
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:8081}
+  ratelimit:
+    global-per-min: ${RATELIMIT_GLOBAL_PER_MIN:120}
+    login-per-min: ${RATELIMIT_LOGIN_PER_MIN:5}
+  auth:
+    # Usuários de operação. Senhas em hash bcrypt (slide 20) — NUNCA texto puro.
+    # DEV-ONLY: senhas default "admin123" / "analista123". Troque em produção
+    # via ADMIN_PASSWORD_HASH / ANALISTA_PASSWORD_HASH (ver SECURITY-OPS.md).
+    users:
+      - username: ${ADMIN_USERNAME:admin}
+        password-hash: ${ADMIN_PASSWORD_HASH:$2a$10$C1Icf9suRHUSCOUAxvKBH.lCcp/6wqx50kXNJljcBEVuWR/.BoSma}
+        role: ADMIN
+      - username: ${ANALISTA_USERNAME:analista}
+        password-hash: ${ANALISTA_PASSWORD_HASH:$2a$10$GAGDP8IoAP3yWA6GoaZLxegjLwW8qD4yHpHg7omJ0MMgi0RVwFqK.}
+        role: ANALISTA
+
+logging:
+  level:
+    root: INFO
+    com.groundcontrol: DEBUG
