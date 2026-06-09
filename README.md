@@ -6,7 +6,7 @@ da Terra, gerencia recursos e tripulação, e mantém a missão viva até a cheg
 
 > Projeto da **FIAP — Global Solution 2026**.
 
-## 🚀 Sobre o jogo
+## Sobre o jogo
 
 A missão avança sozinha no servidor (um *tick* a cada 5 segundos) — o tempo corre, com ou sem
 você. Como controle em terra, cabe a você:
@@ -17,7 +17,7 @@ você. Como controle em terra, cabe a você:
 - **Enviar ordens** sujeitas a **atraso de sinal** (quanto mais longe de Marte, maior o delay).
 - **Consultar o Advisor (JPL)**, um conselheiro de IA que analisa o estado da missão e orienta.
 
-## 🛰️ Arquitetura
+## Arquitetura
 
 | Camada | Stack | Papel |
 |---|---|---|
@@ -29,7 +29,7 @@ você. Como controle em terra, cabe a você:
 Tudo é orquestrado por **Docker Compose**: serviço `backend` (porta `8080`) + serviço `app`/Expo
 (porta `8081`, com tunnel para acesso de qualquer rede).
 
-## ✅ Pré-requisitos
+## Pré-requisitos
 
 - **[Docker Desktop](https://docs.docker.com/get-docker/)** (com `docker compose` v2) — **a única
   coisa obrigatória no seu computador**. Não precisa instalar Node, pnpm, Java nem Maven: tudo
@@ -37,10 +37,10 @@ Tudo é orquestrado por **Docker Compose**: serviço `backend` (porta `8080`) + 
 - **App [Expo Go](https://expo.dev/go)** no celular (iOS ou Android) — para escanear o QR Code e
   jogar.
 
-> ℹ️ Os containers rodam como `linux/amd64`. Em Macs Apple Silicon (M1/M2/M3) eles funcionam sob
+> Os containers rodam como `linux/amd64`. Em Macs Apple Silicon (M1/M2/M3) eles funcionam sob
 > emulação (mais lento, mas funciona).
 
-## ▶️ Como rodar
+## Como rodar
 
 Na raiz do projeto:
 
@@ -65,11 +65,11 @@ O script de inicialização:
 2. Cria o arquivo `.env` a partir do `.env.example` (se ainda não existir).
 3. Sobe os containers do backend e do frontend.
 
-> ⏳ A **primeira execução** baixa as imagens e compila o backend — pode demorar alguns minutos.
+> A **primeira execução** baixa as imagens e compila o backend — pode demorar alguns minutos.
 > Quando o Expo subir no terminal, **escaneie o QR Code com o app Expo Go**. Pronto: o jogo abre
 > no seu celular.
 
-## ⚙️ Configuração (`.env`)
+## Configuração (`.env`)
 
 Os valores padrão de **desenvolvimento já funcionam de imediato** — o backend sobe com **H2 em
 memória** (dados efêmeros, sem necessidade de Oracle nem de segredos reais).
@@ -82,7 +82,7 @@ Variável opcional relevante:
 Para **produção**: defina `SPRING_PROFILES_ACTIVE=prod` e preencha as credenciais do Oracle e os
 segredos reais. A lista completa de variáveis está documentada em [`.env.example`](.env.example).
 
-## 📁 Estrutura do repositório
+## Estrutura do repositório
 
 ```
 .
@@ -99,7 +99,7 @@ segredos reais. A lista completa de variáveis está documentada em [`.env.examp
 └── .env.example            # Modelo de configuração
 ```
 
-## 👥 Integrantes do grupo
+## Integrantes do grupo
 
 | Nome | RM |
 |---|---|
